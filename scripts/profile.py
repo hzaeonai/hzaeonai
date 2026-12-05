@@ -1,0 +1,170 @@
+"""Refresh the profile graphics using only information visible to signed-out visitors."""
+from collections import Counter
+from datetime import date, timedelta
+from html import escape
+from html.parser import HTMLParser
+import subprocess
+from pathlib import Path
+import re
+from urllib.request import Request, urlopen
+
+USER = 'hzaeonai'
+ASSETS = Path(__file__).resolve().parents[1] / 'assets'
+INK, MUTED, ICE = '#eff3ff', '#b5c2df', '#86dbed'
+PALETTE = ['#2a3653', '#5663ad', '#8089df', '#aaa9fc', '#c9d2ff']
+
+
+def fetch(url):
+    req = Request(url, headers={'User-Agent': 'hzaeonai-profile', 'Accept-Language': 'en-US'})
+    with urlopen(req, timeout=30) as res:
+        return res.read().decode()
+
+
+class Calendar(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.cells, self.counts, self.tooltip = {}, {}, None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'td' and 'data-date' in a:
+            self.cells[a['id']] = (date.fromisoformat(a['data-date']), int(a['data-level']))
+        elif tag == 'tool-tip':
+            self.tooltip = a.get('for')
+
+    def handle_endtag(self, tag):
+        if tag == 'tool-tip':
+            self.tooltip = None
+
+    def handle_data(self, data):
+        if self.tooltip in self.cells:
+            match = re.match(r'(No|[\d,]+) contributions? on ', data.strip())
+            if match:
+                value = match[1].replace(',', '')
+                self.counts[self.tooltip] = 0 if value == 'No' else int(value)
+
+    def days(self):
+        if len(self.cells) < 365 or self.cells.keys() != self.counts.keys():
+            raise ValueError('Incomplete public calendar; keeping previous graphics')
+        days = sorted((*cell, self.counts[key]) for key, cell in self.cells.items())
+        if any(b[0] - a[0] != timedelta(days=1) for a, b in zip(days, days[1:])):
+            raise ValueError('Public calendar dates are not consecutive')
+        return days
+
+
+def languages():
+    query = f'users/{USER}/repos?type=owner&per_page=100'
+    lines = subprocess.check_output(['gh', 'api', '--paginate', query, '--jq',
+        '.[] | select(.private == false and .fork == false) | .language // empty'], text=True)
+    return Counter(lines.splitlines())
+
+
+def text(x, y, value, size=16, color=INK, extra=''):
+    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" {extra}>{escape(str(value))}</text>'
+
+
+def card(height, title, body, width=880):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
+            f'role="img" aria-labelledby="title"><title id="title">{escape(title)}</title>'
+            f'<rect width="{width}" height="{height}" rx="16" fill="#151e37"/>'
+            f'<g font-family="system-ui,sans-serif">{body}</g></svg>\n')
+
+
+def overview(days):
+    s = text(18, 32, 'Public activity', 22, ICE)
+    rows = [('Contributions', sum(n for _, _, n in days)), ('Active days', sum(n > 0 for _, _, n in days)),
+            ('Best day', max(n for _, _, n in days))]
+    for i, (label, count) in enumerate(rows):
+        y = 70 + 36*i
+        s += text(18, y, label, 17, MUTED) + text(257, y, count, 21, INK, 'text-anchor="end"')
+    return card(168, 'Public contribution calendar', s, 276)
+
+
+def language_card(langs):
+    s = text(18, 32, 'Repos by language', 22, ICE)
+    groups = sorted(langs.items(), key=lambda pair: (-pair[1], pair[0]))
+    if len(groups) > 5:
+        groups = groups[:4] + [('Other', sum(n for _, n in groups[4:]))]
+    colors = ['#86dbed', '#a699f3', '#ffc38a', '#76cda9', '#749af0']
+    offset = 0
+    for i, (lang, n) in enumerate(groups):
+        share = 100*n/sum(langs.values()); color = colors[i]
+        s += (f'<circle cx="66" cy="100" r="38" fill="none" stroke="{color}" stroke-width="14" '
+              f'pathLength="100" stroke-dasharray="{share:.4f} {100-share:.4f}" stroke-dashoffset="{-offset:.4f}" transform="rotate(-90 66 100)"/>')
+        offset += share
+        y = 56+i*24
+        s += f'<circle cx="127" cy="{y-5}" r="4" fill="{color}"/>' + text(139, y, lang, 15) + text(257, y, n, 15, MUTED, 'text-anchor="end"')
+    s += text(66, 107, sum(langs.values()), 23, INK, 'text-anchor="middle"')
+    return card(168, 'Primary languages of public non-fork repositories', s, 276)
+
+
+def weekdays(days):
+    counts = Counter()
+    for day, _, n in days:
+        counts[day.weekday()] += n
+    s = text(18, 32, 'Activity by weekday', 22, ICE)
+    peak = max(counts.values())
+    for i, label in enumerate(['M', 'T', 'W', 'T', 'F', 'S', 'S']):
+        height = 72*counts[i]/max(peak, 1); x = 30+36*i
+        color = ICE if peak and counts[i] == peak else '#9b91e2'
+        s += f'<rect x="{x-9}" y="{129-height:.2f}" width="18" height="{height:.2f}" rx="4" fill="{color}"/>'
+        s += text(x, 123-height, counts[i], 15, MUTED, 'text-anchor="middle"') + text(x, 151, label, 15, INK, 'text-anchor="middle"')
+    return card(168, 'Public contributions from Monday to Sunday', s, 276)
+
+
+def snake(days):
+    start = days[0][0] - timedelta(days=(days[0][0].weekday()+1) % 7)
+    cells = []
+    for day, level, count in days:
+        c, r = divmod((day-start).days, 7)
+        cells.append((26+c*15.6, 48+r*15.6, level, count))
+    # A continuous orthogonal route visiting each active square in calendar order.
+    route = [(8, 48)]; length = 0; arrival = {}
+    for x, y, _, n in cells:
+        if n:
+            px, py = route[-1]
+            for point in [(x, py), (x, y)]:
+                if point != route[-1]:
+                    length += abs(point[0]-route[-1][0]) + abs(point[1]-route[-1][1]); route.append(point)
+            arrival[x,y] = length
+    px, py = route[-1]; route.append((895, py)); length += 895-px
+    path = 'M'+' L'.join(f'{x:.1f},{y:.1f}' for x,y in route)
+    s = text(20, 25, 'CONTRIBUTION SNAKE', 15, MUTED)
+    s += '<style>@media(prefers-reduced-motion:reduce){.moving{display:none}}</style>'
+    for x,y,level,n in cells:
+        rect = f'<rect x="{x-6:.1f}" y="{y-6:.1f}" width="12" height="12" rx="3"'
+        s += rect + f' fill="{PALETTE[level]}"/>'
+        if n:
+            t = arrival[x,y]/length
+            s += rect + f' class="moving" fill="{PALETTE[0]}" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;{t:.6f};1" calcMode="discrete" dur="18s" repeatCount="indefinite"/></rect>'
+    for i in reversed(range(6)):
+        shape = f'<rect x="-6" y="-6" width="12" height="12" rx="4" fill="{[ICE,"#77cfdd","#69b9d5","#58a3c4","#5089ad","#48759e"][i]}"/>'
+        if i == 0:
+            shape += '<circle cx="2" cy="-2" r="1.5" fill="#19223a"/>'
+        s += f'<g class="moving">{shape}<animateMotion path="{path}" dur="18s" begin="{i*.11-18:.2f}s" repeatCount="indefinite"/></g>'
+    return card(162, '过去一年的贡献日历与贪吃蛇', s)
+
+
+def trend(days):
+    recent = days[-91:]
+    values = [sum(n for _,_,n in recent[i:i+7]) for i in range(0, 91, 7)]
+    peak = max(values); ceiling = max(4, ((peak+3)//4)*4)
+    pts = [(55+i*66, 168-n/ceiling*96) for i,n in enumerate(values)]
+    s = text(26, 35, 'WEEKLY CONTRIBUTIONS', 17, MUTED) + text(852, 35, f'13 WEEKS  /  {sum(values)} TOTAL', 16, ICE, 'text-anchor="end"')
+    for n in [0,ceiling//2,ceiling]:
+        y = 168-n/ceiling*96
+        s += f'<path d="M55 {y}h792" stroke="#3d4c66" stroke-dasharray="3 5"/>' + text(45,y+5,n,13,MUTED,'text-anchor="end"')
+    points = ' '.join(f'{x},{y:.1f}' for x,y in pts)
+    s += f'<polygon points="55,168 {points} 847,168" fill="{ICE}" opacity=".09"/><polyline points="{points}" fill="none" stroke="{ICE}" stroke-width="3" stroke-linejoin="round"/>'
+    for i,(x,y) in enumerate(pts):
+        s += f'<circle cx="{x}" cy="{y:.1f}" r="4.5" fill="{ICE}"><title>{recent[i*7][0]} — {recent[i*7+6][0]}: {values[i]}</title></circle>'
+        if i % 3 == 0:
+            s += text(x,194,recent[i*7+6][0].strftime('%m/%d'),14,MUTED,'text-anchor="middle"')
+    return card(212,'最近 13 周公开贡献总数，横轴标记每个七天区间的结束日期', s)
+
+
+if __name__ == '__main__':
+    calendar = Calendar(); calendar.feed(fetch(f'https://github.com/users/{USER}/contributions'))
+    days = calendar.days()
+    for name, svg in [('statistics', overview(days)), ('languages', language_card(languages())), ('weekdays', weekdays(days)), ('snake', snake(days)), ('trend', trend(days))]:
+        (ASSETS/f'{name}.svg').write_text(svg, encoding='utf-8')

@@ -1,23 +1,32 @@
 <p align="center">
-  <img src="assets/profile-banner.svg" width="100%" alt="Zhen (@hzaeonai) — Reading between the frames.">
+  <img src="assets/profile-banner.jpg" width="100%" alt="Zhen (@hzaeonai) — What we notice changes what we see.">
+</p>
+<p align="center">
+  <img src="assets/intro.svg" width="600" alt="We know what we are but know not what we may be. — William Shakespeare, Hamlet">
 </p>
 
-<p align="center">
-  <a href="#github-activity">GitHub 活跃度</a> &nbsp;·&nbsp;
-  <a href="https://github.com/hzaeonai?tab=repositories">全部仓库 ↗</a>
+## 🧩 Tech Stack
+
+<p>
+  <a href="https://github.com/hzaeonai/vibecoding-agent"><img src="assets/backend.svg" width="370" alt="Java · Spring Boot · MySQL · Redis"></a>
+  <a href="https://github.com/hzaeonai/stack-readme"><img src="assets/python.svg" width="88" alt="Python"></a>
+  <a href="https://github.com/hzaeonai/dsh-prompt-polish"><img src="assets/javascript.svg" width="118" alt="JavaScript"></a>
 </p>
 
 <a name="github-activity"></a>
 
-## GitHub 活跃度 · Activity
+<h2 align="center">📈 Statistics</h2>
 
 <p align="center">
-  <a href="https://github.com/hzaeonai?tab=overview"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api?username=hzaeonai&amp;theme=github_dark&amp;hide_rank=true&amp;card_width=390&amp;line_height=20&amp;disable_animations=true">
-    <img src="https://github-stats-extended.vercel.app/api?username=hzaeonai&amp;hide_rank=true&amp;card_width=390&amp;line_height=20&amp;disable_animations=true" width="48%" alt="Zhen 的 GitHub 活跃度">
-  </picture></a>
-  <a href="https://github.com/hzaeonai?tab=repositories"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api/top-langs?username=hzaeonai&amp;theme=github_dark&amp;layout=compact&amp;card_width=390&amp;disable_animations=true">
-    <img src="https://github-stats-extended.vercel.app/api/top-langs?username=hzaeonai&amp;layout=compact&amp;card_width=390&amp;disable_animations=true" width="48%" alt="Zhen 的公开仓库主要语言">
-  </picture></a>
+  <img src="assets/statistics.svg" width="32%" alt="公开贡献概览：总贡献、活跃天数与单日最高贡献">
+  <img src="assets/languages.svg" width="32%" alt="公开原创仓库的主要语言分布">
+  <img src="assets/weekdays.svg" width="32%" alt="按星期统计的公开贡献次数">
 </p>
+<p align="center">
+  <img src="assets/snake.svg" width="100%" alt="贪吃蛇沿着公开贡献日历移动，吃掉有贡献的方块。">
+</p>
+<p align="center">
+  <img src="assets/trend.svg" width="100%" alt="最近 13 周的 GitHub 贡献趋势，每个点汇总七天的贡献。">
+</p>
+
+[查看 GitHub 贡献日历 ↗](https://github.com/hzaeonai?tab=overview) · [浏览全部仓库 ↗](https://github.com/hzaeonai?tab=repositories)
