@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="324" viewBox="0 0 1200 324" role="img" aria-labelledby="title description">
+  <title id="title">Zhen · hzaeonai</title>
+  <desc id="description">A wide blue and violet banner with a pair of overlapping viewfinder frames.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#0A1229"/>
+      <stop offset=".54" stop-color="#172854"/>
+      <stop offset="1" stop-color="#29225A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".83" cy=".38" r=".5">
+      <stop stop-color="#5359CD" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#5359CD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="frame" x1="800" y1="242" x2="1070" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6CCEF7"/>
+      <stop offset=".55" stop-color="#A2AAFF"/>
+      <stop offset="1" stop-color="#DAC5FF"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0v28" fill="none" stroke="#9CB2EF" stroke-opacity=".13"/>
+    </pattern>
+    <linearGradient id="grid-fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".66" stop-color="white"/></linearGradient>
+    <mask id="fade"><rect width="1200" height="324" fill="url(#grid-fade)"/></mask>
+    <clipPath id="clip"><rect width="1200" height="324" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1200" height="324" fill="url(#sky)"/>
+    <rect width="1200" height="324" fill="url(#glow)"/>
+    <rect x="594" width="606" height="324" fill="url(#grid)" mask="url(#fade)"/>
+    <path d="M0 322h1200" stroke="url(#frame)" stroke-width="4" opacity=".85"/>
+    <g fill="none" stroke="#8C9BF2" stroke-opacity=".35">
+      <circle cx="947" cy="158" r="131" stroke-dasharray="2 9"/>
+      <path d="M947 22v271m-165-135h331" stroke-dasharray="4 8"/>
+    </g>
+    <path d="M808 112h168a12 12 0 0 1 12 12v99a12 12 0 0 1-12 12H808a12 12 0 0 1-12-12v-99a12 12 0 0 1 12-12Z" fill="#131E3F" fill-opacity=".88" stroke="#707DC7" stroke-width="2"/>
+    <rect x="862" y="72" width="200" height="131" rx="12" fill="#141E43" fill-opacity=".91" stroke="url(#frame)" stroke-width="3"/>
+    <path d="M894 117v-15h16m103 0h16v15m0 40v15h-16m-103 0h-16v-15" fill="none" stroke="url(#frame)" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M961 109c3 15 8 20 24 25-16 4-21 9-24 25-4-16-9-21-25-25 16-5 21-10 25-25Z" fill="url(#frame)"/>
+    <circle cx="1089" cy="89" r="4" fill="#8ADEFF"/>
+    <circle cx="835" cy="257" r="3" fill="#B4B5FF"/>
+    <path d="M1093 222h26m-13-13v26" stroke="#A1ABFA" stroke-opacity=".7" stroke-width="1.5"/>
+    <g font-family="system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">
+      <circle cx="85" cy="78" r="5" fill="#85DDF8"/>
+      <text x="104" y="86" fill="#B4CAFB" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="26" letter-spacing="2">@hzaeonai</text>
+      <text x="75" y="189" fill="#F7F9FF" font-size="114" font-weight="760" letter-spacing="-6">Zhen</text>
+      <text x="81" y="248" fill="#D5E0FC" font-size="34" font-weight="450">Reading between the frames.</text>
+    </g>
+  </g>
+</svg>
