@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="64" viewBox="0 0 600 64" role="img" aria-labelledby="q">
+  <title id="q">We know what we are but know not what we may be. — William Shakespeare, Hamlet</title>
+  <style>
+    .ink {animation: type 10s steps(48,end) infinite}
+    .cursor {animation: follow 10s steps(48,end) infinite, blink 1s step-end infinite}
+    @keyframes type {0% {width:0} 45%,100% {width:528px}}
+    @keyframes follow {0% {transform:translateX(0)} 45%,100% {transform:translateX(528px)}}
+    @keyframes blink {50% {opacity:0}}
+    @media(prefers-reduced-motion:reduce) {.ink,.cursor {animation:none} .cursor {display:none}}
+  </style>
+  <rect width="600" height="64" rx="14" fill="#eff5f7"/>
+  <defs><clipPath id="reveal"><rect class="ink" x="36" y="10" width="528" height="44"/></clipPath></defs>
+  <text x="36" y="39" font-family="ui-monospace,monospace" font-size="18" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#183d50" clip-path="url(#reveal)">We know what we are but know not what we may be.</text>
+  <rect class="cursor" x="37" y="22" width="2" height="21" fill="#006c80"/>
+</svg>
