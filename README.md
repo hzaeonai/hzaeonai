@@ -7,7 +7,8 @@
 
 <h2 align="center">🧩 Tech Stack</h2>
 <p align="center">
-  <a href="https://github.com/hzaeonai?tab=repositories#gh-light-mode-only"><img src="assets/light/stack-cube.svg" width="555" alt="Java、Python、JavaScript、Shell、PL/SQL、Spring Boot、MyBatis-Plus、MySQL、Redis、WebSocket、AgentScope、DeepSeek、Maven、GitHub Actions、SVG"></a><a href="https://github.com/hzaeonai?tab=repositories#gh-dark-mode-only"><img src="assets/stack-cube.svg" width="555" alt="Java、Python、JavaScript、Shell、PL/SQL、Spring Boot、MyBatis-Plus、MySQL、Redis、WebSocket、AgentScope、DeepSeek、Maven、GitHub Actions、SVG"></a>
+  <a href="https://github.com/hzaeonai?tab=repositories#gh-light-mode-only"><img src="assets/light/stack-cube.svg" width="270" alt="三阶魔方：Java、Python、JavaScript、Spring Boot、MySQL、Redis"></a><a href="https://github.com/hzaeonai?tab=repositories#gh-dark-mode-only"><img src="assets/stack-cube.svg" width="270" alt="三阶魔方：Java、Python、JavaScript、Spring Boot、MySQL、Redis"></a>
+  <br><sub>Java · Python · JavaScript · Spring Boot · MySQL · Redis</sub>
 </p>
 
 <a name="github-activity"></a>
