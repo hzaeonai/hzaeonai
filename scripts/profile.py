@@ -86,11 +86,11 @@ def card(height, title, body, width=880):
 
 
 def overview(days):
-    s = text(18, 32, 'Public activity', 22, ICE)
+    s = text(18, 28, 'Public activity', 21, ICE) + text(18, 48, f'{days[0][0]} – {days[-1][0]}', 13, MUTED)
     rows = [('Contributions', sum(n for _, _, n in days)), ('Active days', sum(n > 0 for _, _, n in days)),
             ('Best day', max(n for _, _, n in days))]
     for i, (label, count) in enumerate(rows):
-        y = 70 + 36*i
+        y = 81 + 34*i
         s += text(18, y, label, 17, MUTED) + text(257, y, count, 21, INK, 'text-anchor="end"')
     return card(168, 'Public contribution calendar', s, 276)
 
@@ -114,17 +114,15 @@ def language_card(langs):
 
 
 def weekdays(days):
-    counts = Counter()
-    for day, _, n in days:
-        counts[day.weekday()] += n
-    s = text(18, 32, 'Activity by weekday', 22, ICE)
-    peak = max(counts.values())
-    for i, label in enumerate(['M', 'T', 'W', 'T', 'F', 'S', 'S']):
-        height = 72*counts[i]/max(peak, 1); x = 30+36*i
-        color = ICE if peak and counts[i] == peak else '#9b91e2'
-        s += f'<rect x="{x-9}" y="{129-height:.2f}" width="18" height="{height:.2f}" rx="4" fill="{color}"/>'
-        s += text(x, 123-height, counts[i], 15, MUTED, 'text-anchor="middle"') + text(x, 151, label, 15, INK, 'text-anchor="middle"')
-    return card(168, 'Public contributions from Monday to Sunday', s, 276)
+    recent = days[-7:]
+    s = text(16, 30, 'Last 7 days', 22, ICE)
+    peak = max(n for _, _, n in recent)
+    for i, (day, _, n) in enumerate(recent):
+        height = 68*n/max(peak, 1); x = 30+36*i
+        color = ICE if i == 6 else '#9b91e2'
+        s += f'<rect x="{x-9}" y="{127-height:.2f}" width="18" height="{height:.2f}" rx="4" fill="{color}"><title>{day}: {n}</title></rect>'
+        s += text(x, 120-height, n, 15, MUTED, 'text-anchor="middle"') + text(x, 150, day.strftime('%m/%d'), 11, INK, 'text-anchor="middle"')
+    return card(168, 'Public GitHub contributions per calendar day (last seven days)', s, 276)
 
 
 def snake(days):
@@ -161,21 +159,23 @@ def snake(days):
 
 
 def trend(days):
-    recent = days[-91:]
-    values = [sum(n for _,_,n in recent[i:i+7]) for i in range(0, 91, 7)]
-    peak = max(values); ceiling = max(4, ((peak+3)//4)*4)
-    pts = [(55+i*66, 168-n/ceiling*96) for i,n in enumerate(values)]
-    s = text(26, 35, 'WEEKLY CONTRIBUTIONS', 17, MUTED) + text(852, 35, f'13 WEEKS  /  {sum(values)} TOTAL', 16, ICE, 'text-anchor="end"')
+    recent = days[-30:]
+    values = [n for _, _, n in recent]
+    ceiling = max(4, ((max(values)+3)//4)*4)
+    pts = [(55+i*792/29, 156-n/ceiling*84) for i,n in enumerate(values)]
+    s = text(26, 33, 'DAILY CONTRIBUTIONS', 18, MUTED) + text(852, 33, f'{recent[-1][0]:%m/%d}: {values[-1]} contributions', 18, ICE, 'text-anchor="end"')
+    s += text(26, 56, f'{recent[0][0]} – {recent[-1][0]}  ·  30 days  ·  {sum(values)} total', 15, MUTED)
     for n in [0,ceiling//2,ceiling]:
-        y = 168-n/ceiling*96
+        y = 156-n/ceiling*84
         s += f'<path d="M55 {y}h792" stroke="#3d4c66" stroke-dasharray="3 5"/>' + text(45,y+5,n,13,MUTED,'text-anchor="end"')
-    points = ' '.join(f'{x},{y:.1f}' for x,y in pts)
-    s += f'<polygon points="55,168 {points} 847,168" fill="{ICE}" opacity=".09"/><polyline points="{points}" fill="none" stroke="{ICE}" stroke-width="3" stroke-linejoin="round"/>'
+    points = ' '.join(f'{x:.1f},{y:.1f}' for x,y in pts)
+    s += f'<polygon points="55,156 {points} 847,156" fill="{ICE}" opacity=".09"/><polyline points="{points}" fill="none" stroke="{ICE}" stroke-width="3" stroke-linejoin="round"/>'
     for i,(x,y) in enumerate(pts):
-        s += f'<circle cx="{x}" cy="{y:.1f}" r="4.5" fill="{ICE}"><title>{recent[i*7][0]} — {recent[i*7+6][0]}: {values[i]}</title></circle>'
-        if i % 3 == 0:
-            s += text(x,194,recent[i*7+6][0].strftime('%m/%d'),14,MUTED,'text-anchor="middle"')
-    return card(212,'最近 13 周公开贡献总数，横轴标记每个七天区间的结束日期', s)
+        day = recent[i][0]
+        s += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="{ICE}"><title>{day}: {values[i]}</title></circle>'
+        if i in (0,7,14,21,29):
+            s += text(x,185,day.strftime('%m/%d'),14,MUTED,'text-anchor="middle"')
+    return card(205,'最近 30 天公开贡献，每个点是当天的贡献数', s)
 
 
 if __name__ == '__main__':
