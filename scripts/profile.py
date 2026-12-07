@@ -3,9 +3,13 @@ from collections import Counter
 from datetime import date, timedelta
 from html import escape
 from html.parser import HTMLParser
+from http.client import IncompleteRead
 import subprocess
 from pathlib import Path
 import re
+import sys
+import time
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 USER = 'hzaeonai'
@@ -16,8 +20,19 @@ PALETTE = ['#2a3653', '#5663ad', '#8089df', '#aaa9fc', '#c9d2ff']
 
 def fetch(url):
     req = Request(url, headers={'User-Agent': 'hzaeonai-profile', 'Accept-Language': 'en-US'})
-    with urlopen(req, timeout=30) as res:
-        return res.read().decode()
+    for attempt in range(3):
+        try:
+            with urlopen(req, timeout=30) as res:
+                return res.read().decode()
+        except HTTPError as exc:
+            if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
+                raise
+        except (URLError, TimeoutError, ConnectionError, IncompleteRead):
+            if attempt == 2:
+                raise
+        delay = 2 ** (attempt + 1)
+        print(f'Calendar request interrupted; retrying in {delay}s', file=sys.stderr)
+        time.sleep(delay)
 
 
 class Calendar(HTMLParser):
