@@ -23,7 +23,7 @@ jobs:
       - run: python3 scripts/light_assets.py
       - name: Save updated graphics
         run: |
-          git add -- assets/light/*.svg assets/statistics.svg assets/languages.svg assets/weekdays.svg assets/snake.svg assets/trend.svg
+          git add -- assets/light/*.svg assets/statistics.svg assets/languages.svg assets/weekdays.svg assets/snake.svg assets/trend.svg assets/activity*.svg assets/calendar*.svg
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

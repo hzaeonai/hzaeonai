@@ -1,6 +1,6 @@
 """Refresh the profile graphics using only information visible to signed-out visitors."""
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from html import escape
 from html.parser import HTMLParser
 from http.client import IncompleteRead
@@ -11,6 +11,7 @@ import sys
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+from profile_design import activity_assets, snapshot_time
 
 USER = 'hzaeonai'
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
@@ -125,7 +126,7 @@ def weekdays(days):
     return card(168, 'Public GitHub contributions per calendar day (last seven days)', s, 276)
 
 
-def snake(days):
+def snake(days, width=880):
     start = days[0][0] - timedelta(days=(days[0][0].weekday()+1) % 7)
     cells = []
     for day, level, count in days:
@@ -140,9 +141,10 @@ def snake(days):
                 if point != route[-1]:
                     length += abs(point[0]-route[-1][0]) + abs(point[1]-route[-1][1]); route.append(point)
             arrival[x,y] = length
-    px, py = route[-1]; route.append((895, py)); length += 895-px
+    px, py = route[-1]; route.append((width+15, py)); length += width+15-px
     path = 'M'+' L'.join(f'{x:.1f},{y:.1f}' for x,y in route)
-    s = text(20, 25, 'CONTRIBUTION SNAKE', 15, MUTED)
+    heading = 'LAST 26 WEEKS' if width < 880 else 'CONTRIBUTION SNAKE'
+    s = text(20, 25, heading, 16, MUTED)
     s += '<style>@media(prefers-reduced-motion:reduce){.moving{display:none}}</style>'
     for x,y,level,n in cells:
         rect = f'<rect x="{x-6:.1f}" y="{y-6:.1f}" width="12" height="12" rx="3"'
@@ -155,7 +157,7 @@ def snake(days):
         if i == 0:
             shape += '<circle cx="2" cy="-2" r="1.5" fill="#19223a"/>'
         s += f'<g class="moving">{shape}<animateMotion path="{path}" dur="18s" begin="{i*.11-18:.2f}s" repeatCount="indefinite"/></g>'
-    return card(162, '过去一年的贡献日历与贪吃蛇', s)
+    return card(162, f'Public contribution calendar: {days[0][0]} – {days[-1][0]}', s, width)
 
 
 def trend(days):
@@ -181,5 +183,13 @@ def trend(days):
 if __name__ == '__main__':
     calendar = Calendar(); calendar.feed(fetch(f'https://github.com/users/{USER}/contributions'))
     days = calendar.days()
-    for name, svg in [('statistics', overview(days)), ('languages', language_card(languages())), ('weekdays', weekdays(days)), ('snake', snake(days)), ('trend', trend(days))]:
-        (ASSETS/f'{name}.svg').write_text(svg, encoding='utf-8')
+    updated_at = snapshot_time(days, datetime.now(timezone.utc), ASSETS/'activity.svg')
+    calendar_svg = snake(days)
+    graphics = {f'{name}.svg': svg for name, svg in [
+        ('statistics', overview(days)), ('languages', language_card(languages())),
+        ('weekdays', weekdays(days)), ('snake', calendar_svg), ('trend', trend(days))]}
+    graphics.update(activity_assets(days, updated_at, calendar_svg, snake(days[-182:], width=460)))
+    for name, svg in graphics.items():
+        target = ASSETS/name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(svg, encoding='utf-8')
